@@ -1,0 +1,22 @@
+# Databases
+*.db
+*.db-journal
+*.db-wal
+
+# Python environment & cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+env/
+venv/
+ENV/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

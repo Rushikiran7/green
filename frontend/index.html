@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carbon Tracker & Insights Engine</title>
+    <meta name="description" content="Calculate, log, and reduce your carbon footprint with real-time feedback and personalized Gemini AI insights.">
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        outfit: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Focus Styles for Keyboard Accessibility */
+        *:focus-visible {
+            outline: 3px solid #10b981 !important;
+            outline-offset: 3px !important;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.4) !important;
+        }
+        /* Custom glass background fallback */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-100 min-h-full flex flex-col selection:bg-emerald-500/30 selection:text-emerald-300">
+    
+    <!-- Skip navigation link for keyboard screen reader users -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:p-3 focus:bg-emerald-600 focus:text-white focus:rounded-md focus:font-semibold focus:shadow-lg focus:border focus:border-emerald-500">
+        Skip to main content
+    </a>
+
+    <!-- Accessibility Live Region for Dynamic Announcements -->
+    <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800/80 bg-slate-950/80 sticky top-0 z-40 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-gradient-to-tr from-emerald-500 to-teal-400 rounded-xl shadow-lg shadow-emerald-500/20">
+                    <!-- Leaf Icon -->
+                    <svg class="h-6 w-6 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-outfit font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">EcoImpact</span>
+                    <span class="text-xs block text-slate-400 font-medium -mt-1">Insights Engine</span>
+                </div>
+            </div>
+            <nav class="flex items-center space-x-2" aria-label="Main Navigation">
+                <span class="text-xs bg-slate-900 border border-slate-800 text-slate-400 px-3 py-1.5 rounded-full font-mono">
+                    Cloud Run: Active
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        <!-- Hero Header Section -->
+        <div class="mb-10 text-center sm:text-left">
+            <h1 class="font-outfit font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight mb-3">
+                Personal Carbon Footprint Tracker
+            </h1>
+            <p class="text-slate-400 text-base sm:text-lg max-w-2xl font-light">
+                Log daily lifestyle attributes, visualize emission breakdowns, and leverage personalized, real-time Gemini AI suggestions to lower your environmental footprint.
+            </p>
+        </div>
+
+        <!-- Dashboard Statistics Section -->
+        <section aria-labelledby="stats-heading" class="mb-10">
+            <h2 id="stats-heading" class="sr-only">Footprint Statistics</h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                
+                <!-- Stat Card 1 -->
+                <div class="glass-card border border-slate-800/80 rounded-2xl p-6 transition-all duration-200 hover:border-slate-700/80">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Total Logs Saved</p>
+                    <p class="text-3xl font-outfit font-bold text-white" id="stat-total-entries">0</p>
+                    <div class="mt-2 text-xs text-slate-500">Historical database entries</div>
+                </div>
+
+                <!-- Stat Card 2 -->
+                <div class="glass-card border border-slate-800/80 rounded-2xl p-6 transition-all duration-200 hover:border-slate-700/80">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Total CO₂ Footprint</p>
+                    <p class="text-3xl font-outfit font-bold text-emerald-400" id="stat-total-carbon">0.0 <span class="text-lg font-normal text-slate-400">kg</span></p>
+                    <div class="mt-2 text-xs text-slate-500">Sum of greenhouse gas emissions</div>
+                </div>
+
+                <!-- Stat Card 3 -->
+                <div class="glass-card border border-slate-800/80 rounded-2xl p-6 transition-all duration-200 hover:border-slate-700/80">
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Average Entry Impact</p>
+                    <p class="text-3xl font-outfit font-bold text-teal-400" id="stat-avg-carbon">0.0 <span class="text-lg font-normal text-slate-400">kg</span></p>
+                    <div class="mt-2 text-xs text-slate-500">Per log emission intensity</div>
+                </div>
+
+                <!-- Stat Card 4 -->
+                <div class="glass-card border border-slate-800/80 rounded-2xl p-6 transition-all duration-200 hover:border-slate-700/80 flex flex-col justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Dominant Contributor</p>
+                        <p class="text-xl font-outfit font-bold text-rose-400" id="stat-dominant-category">None</p>
+                    </div>
+                    <div class="mt-2 text-xs text-slate-500">Target for highest reduction</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Two Column Interactive Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left Column: Form and Preset Templates -->
+            <section aria-labelledby="calculator-heading" class="lg:col-span-5 space-y-6">
+                
+                <!-- Quick-Fill Presets -->
+                <div class="glass-card border border-slate-800/80 rounded-2xl p-6">
+                    <h3 class="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-3">Quick-Fill Testing Presets</h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="fillPreset('warrior')" class="text-xs bg-slate-900 hover:bg-emerald-950/40 border border-slate-800 hover:border-emerald-500/50 text-slate-200 px-2 py-2 rounded-xl transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" aria-label="Fill form with Green Eco-Warrior settings">
+                            🌱 Eco-Warrior
+                        </button>
+                        <button type="button" onclick="fillPreset('commuter')" class="text-xs bg-slate-900 hover:bg-teal-950/40 border border-slate-800 hover:border-teal-500/50 text-slate-200 px-2 py-2 rounded-xl transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500" aria-label="Fill form with Daily Commuter settings">
+                            🚗 Commuter
+                        </button>
+                        <button type="button" onclick="fillPreset('heavy')" class="text-xs bg-slate-900 hover:bg-rose-950/40 border border-slate-800 hover:border-rose-500/50 text-slate-200 px-2 py-2 rounded-xl transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" aria-label="Fill form with High Consumer settings">
+                            🥩 High Impact
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Carbon Calculator Card -->
+                <div class="glass-card border border-slate-800/80 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-emerald-500 to-teal-400"></div>
+                    
+                    <h2 id="calculator-heading" class="font-outfit font-bold text-xl text-white mb-4 flex items-center justify-between">
+                        <span>Interactive Calculator</span>
+                        <span class="text-xs font-normal text-slate-400 px-2 py-0.5 bg-slate-900 border border-slate-800 rounded">Estimator</span>
+                    </h2>
+
+                    <form id="footprint-form" class="space-y-5" onsubmit="submitFootprint(event)">
+                        
+                        <!-- Transportation Block -->
+                        <fieldset class="border border-slate-800/60 rounded-xl p-4 bg-slate-900/30">
+                            <legend class="text-xs font-semibold uppercase text-emerald-400 px-2">Transportation</legend>
+                            <div class="grid grid-cols-2 gap-3 mt-2">
+                                <div>
+                                    <label for="transportation_miles" class="block text-xs font-medium text-slate-300 mb-1">Miles Traveled</label>
+                                    <input type="number" step="any" min="0" value="0" id="transportation_miles" name="transportation_miles" required
+                                           class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
+                                           aria-describedby="miles-hint" oninput="updateLivePreview()">
+                                    <span id="miles-hint" class="sr-only">Enter total miles driven or commuted</span>
+                                </div>
+                                <div>
+                                    <label for="transportation_type" class="block text-xs font-medium text-slate-300 mb-1">Vehicle Type</label>
+                                    <select id="transportation_type" name="transportation_type" required
+                                            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
+                                            onchange="updateLivePreview()">
+                                        <option value="none">None</option>
+                                        <option value="gasoline">Gasoline Car</option>
+                                        <option value="diesel">Diesel Car</option>
+                                        <option value="hybrid">Hybrid Car</option>
+                                        <option value="electric">Electric Vehicle</option>
+                                        <option value="public_transit">Public Transit</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Household Energy Block -->
+                        <fieldset class="border border-slate-800/60 rounded-xl p-4 bg-slate-900/30">
+                            <legend class="text-xs font-semibold uppercase text-teal-400 px-2">Household Energy</legend>
+                            <div class="grid grid-cols-2 gap-3 mt-2">
+                                <div>
+                                    <label for="electricity_kwh" class="block text-xs font-medium text-slate-300 mb-1">Electricity (kWh)</label>
+                                    <input type="number" step="any" min="0" value="0" id="electricity_kwh" name="electricity_kwh" required
+                                           class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
+                                           aria-describedby="kwh-hint" oninput="updateLivePreview()">
+                                    <span id="kwh-hint" class="sr-only">Total electricity consumed in kilowatt hours</span>
+                                </div>
+                                <div>
+                                    <label for="heating_source" class="block text-xs font-medium text-slate-300 mb-1">Heating Fuel</label>
+                                    <select id="heating_source" name="heating_source" required
+                                            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
+                                            onchange="updateLivePreview()">
+                                        <option value="none">None</option>
+                                        <option value="gas">Natural Gas</option>
+                                        <option value="electric">Electric Heat</option>
+                                        <option value="heating_oil">Heating Oil</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Diet Block -->
+                        <fieldset class="border border-slate-800/60 rounded-xl p-4 bg-slate-900/30">
+                            <legend class="text-xs font-semibold uppercase text-emerald-400 px-2">Nutritional Diet</legend>
+                            <div class="mt-2">
+                                <label for="food_diet" class="block text-xs font-medium text-slate-300 mb-1">Diet Classification</label>
+                                <select id="food_diet" name="food_diet" required
+                                        class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
+                                        onchange="updateLivePreview()">
+                                    <option value="vegan">Vegan (Entirely Plant-Based)</option>
+                                    <option value="vegetarian">Vegetarian (No meat)</option>
+                                    <option value="pescatarian">Pescatarian (Fish & veggies)</option>
+                                    <option value="balanced" selected>Balanced (Moderate meat & plants)</option>
+                                    <option value="meat_heavy">Meat-Heavy (Frequent red meat)</option>
+                                </select>
+                            </div>
+                        </fieldset>
+
+                        <!-- Live Estimation Preview Box (Aria Announced) -->
+                        <div class="p-4 bg-slate-950 border border-slate-850 rounded-xl flex items-center justify-between">
+                            <div>
+                                <span class="block text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Live Preview</span>
+                                <span class="font-outfit font-bold text-xl text-emerald-400" id="live-carbon-val">6.00</span>
+                                <span class="text-xs text-slate-400">kg CO₂e</span>
+                            </div>
+                            <button type="submit" id="submit-btn" class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold px-4 py-2 rounded-xl transition duration-200 shadow-md shadow-emerald-950/20 hover:scale-[1.03] focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-950" aria-label="Record carbon footprint log">
+                                Save Log
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Right Column: Visualizations, Recs & Logs -->
+            <section aria-label="Analytics and recommendations" class="lg:col-span-7 space-y-6">
+                
+                <!-- Category Charts & Breakdown -->
+                <div class="glass-card border border-slate-800/80 rounded-2xl p-6">
+                    <h3 class="font-outfit font-bold text-lg text-white mb-4">Carbon Footprint Breakdown</h3>
+                    
+                    <div class="space-y-4" id="chart-container" role="region" aria-label="Carbon emission distribution bar chart">
+                        
+                        <!-- Transportation Bar -->
+                        <div>
+                            <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                <span class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-emerald-400 inline-block mr-1.5"></span>Transportation</span>
+                                <span id="bar-val-transport">0.00 kg (0%)</span>
+                            </div>
+                            <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-850">
+                                <div id="bar-width-transport" class="bg-gradient-to-r from-emerald-500 to-emerald-300 h-full w-0 transition-all duration-500"></div>
+                            </div>
+                        </div>
+
+                        <!-- Household Energy Bar -->
+                        <div>
+                            <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                <span class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-teal-400 inline-block mr-1.5"></span>Energy & Heating</span>
+                                <span id="bar-val-energy">0.00 kg (0%)</span>
+                            </div>
+                            <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-850">
+                                <div id="bar-width-energy" class="bg-gradient-to-r from-teal-500 to-teal-300 h-full w-0 transition-all duration-500"></div>
+                            </div>
+                        </div>
+
+                        <!-- Food Diet Bar -->
+                        <div>
+                            <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                <span class="flex items-center"><span class="w-2.5 h-2.5 rounded bg-sky-400 inline-block mr-1.5"></span>Food Diet</span>
+                                <span id="bar-val-food">0.00 kg (0%)</span>
+                            </div>
+                            <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-850">
+                                <div id="bar-width-food" class="bg-gradient-to-r from-sky-500 to-sky-300 h-full w-0 transition-all duration-500"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Gemini AI Insights Section -->
+                <div class="glass-card border border-slate-800/80 rounded-2xl p-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-teal-500/10 to-transparent rounded-bl-full pointer-events-none"></div>
+                    
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                        <h3 class="font-outfit font-bold text-lg text-white flex items-center gap-2">
+                            <span>✨ Gemini AI Personalized Insights</span>
+                        </h3>
+                        <button type="button" onclick="loadInsights()" class="text-xs bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-500/30 hover:border-emerald-500 text-emerald-400 px-3 py-1.5 rounded-lg transition duration-200 focus:outline-none flex items-center gap-1.5" aria-label="Refresh artificial intelligence recommendations">
+                            <!-- Sync Icon -->
+                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89M9 11l3-3 3 3m-3-3v12" />
+                            </svg>
+                            Regenerate Insights
+                        </button>
+                    </div>
+
+                    <!-- AI Insights Display Area -->
+                    <div id="insights-panel" class="space-y-4" aria-live="polite">
+                        <!-- Loading State -->
+                        <div id="insights-loading" class="hidden py-8 flex flex-col items-center justify-center space-y-2">
+                            <div class="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                            <p class="text-xs text-slate-400 font-mono">Querying Gemini API...</p>
+                        </div>
+                        
+                        <!-- Recommendation Cards Container -->
+                        <div id="insights-list" class="space-y-3">
+                            <p class="text-xs text-slate-500 italic text-center py-4">No insights generated yet. Add your first log entry, then press "Regenerate Insights".</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Log Table/Feed -->
+                <div class="glass-card border border-slate-800/80 rounded-2xl p-6">
+                    <h3 class="font-outfit font-bold text-lg text-white mb-4">Historical Logs</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse" aria-label="History of user footprint calculations">
+                            <thead>
+                                <tr class="border-b border-slate-850 text-slate-400">
+                                    <th class="py-2.5 font-semibold">Date</th>
+                                    <th class="py-2.5 font-semibold">Transportation</th>
+                                    <th class="py-2.5 font-semibold">Energy</th>
+                                    <th class="py-2.5 font-semibold">Diet</th>
+                                    <th class="py-2.5 font-semibold text-right">Emissions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-rows" class="divide-y divide-slate-850/50">
+                                <tr>
+                                    <td colspan="5" class="py-6 text-center text-slate-500 italic">No logs recorded. Utilize the calculator on the left to input data.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 mt-12 bg-slate-950/40 text-center py-6 text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>EcoImpact Tracker & Insights Engine • Fully Accessible Under ADA & WCAG Standards • Google Cloud Run Optimized</p>
+        </div>
+    </footer>
+
+    <!-- Frontend Core Application Script -->
+    <script>
+        // Emission Factor multipliers for live client preview
+        const EMISSIONS = {
+            transportation: {
+                gasoline: 0.411,
+                diesel: 0.475,
+                hybrid: 0.200,
+                electric: 0.080,
+                public_transit: 0.100,
+                none: 0.0
+            },
+            electricity: 0.385,
+            heating: {
+                gas: 8.0,
+                electric: 3.0,
+                heating_oil: 12.0,
+                none: 0.0
+            },
+            food: {
+                vegan: 2.5,
+                vegetarian: 3.8,
+                pescatarian: 4.5,
+                balanced: 6.0,
+                meat_heavy: 9.5
+            }
+        };
+
+        // Form fields to listen on
+        const inputMiles = document.getElementById("transportation_miles");
+        const selectTrans = document.getElementById("transportation_type");
+        const inputKwh = document.getElementById("electricity_kwh");
+        const selectHeat = document.getElementById("heating_source");
+        const selectDiet = document.getElementById("food_diet");
+
+        const liveValue = document.getElementById("live-carbon-val");
+        const announcer = document.getElementById("a11y-announcer");
+
+        // Helper to announce changes to Screen Readers
+        function announceA11y(text) {
+            announcer.textContent = text;
+        }
+
+        // Live calculation preview logic
+        function updateLivePreview() {
+            const miles = parseFloat(inputMiles.value) || 0;
+            const transType = selectTrans.value;
+            const kwh = parseFloat(inputKwh.value) || 0;
+            const heating = selectHeat.value;
+            const diet = selectDiet.value;
+
+            const tEmissions = miles * (EMISSIONS.transportation[transType] || 0.0);
+            const eEmissions = kwh * EMISSIONS.electricity;
+            const hEmissions = EMISSIONS.heating[heating] || 0.0;
+            const fEmissions = EMISSIONS.food[diet] || 6.0;
+
+            const sum = tEmissions + eEmissions + hEmissions + fEmissions;
+            liveValue.textContent = sum.toFixed(2);
+        }
+
+        // Quick presets
+        function fillPreset(type) {
+            if (type === 'warrior') {
+                inputMiles.value = 10;
+                selectTrans.value = 'electric';
+                inputKwh.value = 5;
+                selectHeat.value = 'electric';
+                selectDiet.value = 'vegan';
+                announceA11y("Form preset set to Eco-Warrior: vegetarian diet, low miles on electric transportation, and high efficiency appliances.");
+            } else if (type === 'commuter') {
+                inputMiles.value = 45;
+                selectTrans.value = 'gasoline';
+                inputKwh.value = 25;
+                selectHeat.value = 'gas';
+                selectDiet.value = 'balanced';
+                announceA11y("Form preset set to Daily Commuter: standard hybrid vehicle travel, standard diet, and natural gas heat.");
+            } else if (type === 'heavy') {
+                inputMiles.value = 80;
+                selectTrans.value = 'diesel';
+                inputKwh.value = 60;
+                selectHeat.value = 'heating_oil';
+                selectDiet.value = 'meat_heavy';
+                announceA11y("Form preset set to High Impact: long range diesel trips, heavy heating oil usage, and meat-intensive diet.");
+            }
+            updateLivePreview();
+        }
+
+        // Send a new log entry to backend
+        async function submitFootprint(event) {
+            event.preventDefault();
+            const btn = document.getElementById("submit-btn");
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+
+            const payload = {
+                transportation_miles: parseFloat(inputMiles.value) || 0.0,
+                transportation_type: selectTrans.value,
+                electricity_kwh: parseFloat(inputKwh.value) || 0.0,
+                heating_source: selectHeat.value,
+                food_diet: selectDiet.value
+            };
+
+            try {
+                const res = await fetch("/api/footprint", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) throw new Error("Could not save entry.");
+
+                const entry = await res.json();
+                announceA11y(`Carbon log successfully saved. Total calculated carbon for this entry is ${entry.calculated_carbon_kg} kilograms.`);
+                
+                // Reset form values to default
+                inputMiles.value = 0;
+                selectTrans.value = "none";
+                inputKwh.value = 0;
+                selectHeat.value = "none";
+                selectDiet.value = "balanced";
+                
+                updateLivePreview();
+                await refreshData();
+            } catch (err) {
+                console.error(err);
+                alert("Failed to submit footprint to local api database.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Save Log";
+            }
+        }
+
+        // Fetch updates from backend (stats & history)
+        async function refreshData() {
+            try {
+                // Fetch stats
+                const statsRes = await fetch("/api/stats");
+                if (statsRes.ok) {
+                    const stats = await statsRes.json();
+                    document.getElementById("stat-total-entries").textContent = stats.total_entries;
+                    document.getElementById("stat-total-carbon").innerHTML = `${stats.total_carbon_kg.toFixed(1)} <span class="text-sm font-normal text-slate-400">kg</span>`;
+                    document.getElementById("stat-avg-carbon").innerHTML = `${stats.avg_carbon_kg.toFixed(1)} <span class="text-sm font-normal text-slate-400">kg</span>`;
+
+                    // Calculate dominant contributor
+                    let maxCategory = "None";
+                    let maxVal = -1;
+                    if (stats.total_entries > 0) {
+                        if (stats.transportation_carbon_kg > maxVal) {
+                            maxCategory = "Transportation";
+                            maxVal = stats.transportation_carbon_kg;
+                        }
+                        if (stats.electricity_carbon_kg > maxVal) {
+                            maxCategory = "Energy / Heat";
+                            maxVal = stats.electricity_carbon_kg;
+                        }
+                        if (stats.diet_carbon_kg > maxVal) {
+                            maxCategory = "Food Diet";
+                            maxVal = stats.diet_carbon_kg;
+                        }
+                    }
+                    document.getElementById("stat-dominant-category").textContent = maxCategory;
+
+                    // Update Breakdown Charts
+                    const totalCatSum = stats.transportation_carbon_kg + stats.electricity_carbon_kg + stats.diet_carbon_kg || 1;
+                    const pctTrans = Math.round((stats.transportation_carbon_kg / totalCatSum) * 100);
+                    const pctElec = Math.round((stats.electricity_carbon_kg / totalCatSum) * 100);
+                    const pctDiet = Math.round((stats.diet_carbon_kg / totalCatSum) * 100);
+
+                    document.getElementById("bar-val-transport").textContent = `${stats.transportation_carbon_kg.toFixed(1)} kg (${pctTrans}%)`;
+                    document.getElementById("bar-width-transport").style.width = `${pctTrans}%`;
+
+                    document.getElementById("bar-val-energy").textContent = `${stats.electricity_carbon_kg.toFixed(1)} kg (${pctElec}%)`;
+                    document.getElementById("bar-width-energy").style.width = `${pctElec}%`;
+
+                    document.getElementById("bar-val-food").textContent = `${stats.diet_carbon_kg.toFixed(1)} kg (${pctDiet}%)`;
+                    document.getElementById("bar-width-food").style.width = `${pctDiet}%`;
+                }
+
+                // Fetch history log list
+                const historyRes = await fetch("/api/footprint");
+                if (historyRes.ok) {
+                    const logs = await historyRes.json();
+                    const tbody = document.getElementById("history-rows");
+                    
+                    if (logs.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500 italic">No logs recorded. Utilize the calculator on the left to input data.</td></tr>`;
+                        return;
+                    }
+
+                    tbody.innerHTML = logs.map(e => {
+                        const dateStr = new Date(e.timestamp).toLocaleDateString(undefined, {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                        
+                        return `
+                            <tr class="border-b border-slate-850/50 hover:bg-slate-900/10">
+                                <td class="py-3 font-medium text-slate-300">${dateStr}</td>
+                                <td class="py-3 text-slate-400 capitalize">${e.transportation_miles.toFixed(0)} mi (${e.transportation_type})</td>
+                                <td class="py-3 text-slate-400 capitalize">${e.electricity_kwh.toFixed(0)} kWh (${e.heating_source})</td>
+                                <td class="py-3 text-slate-400 capitalize">${e.food_diet}</td>
+                                <td class="py-3 font-semibold text-right text-emerald-400">${e.calculated_carbon_kg.toFixed(1)} kg</td>
+                            </tr>
+                        `;
+                    }).join("");
+                }
+            } catch (err) {
+                console.error("Error loading footprint database history: ", err);
+            }
+        }
+
+        // Fetch AI recommendations from Gemini endpoint
+        async function loadInsights() {
+            const listDiv = document.getElementById("insights-list");
+            const loadingDiv = document.getElementById("insights-loading");
+
+            listDiv.classList.add("hidden");
+            loadingDiv.classList.remove("hidden");
+
+            try {
+                const res = await fetch("/api/insights");
+                if (!res.ok) throw new Error("Server returned error response.");
+
+                const data = await res.json();
+                const insights = data.insights || [];
+
+                if (insights.length === 0) {
+                    listDiv.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-4">No AI recommendations returned. Double check environment credentials.</p>`;
+                } else {
+                    listDiv.innerHTML = insights.map((item, idx) => {
+                        let priorityColor = "bg-sky-500/10 text-sky-400 border-sky-500/20";
+                        if (item.priority.toLowerCase() === 'high') {
+                            priorityColor = "bg-rose-500/10 text-rose-400 border-rose-500/20";
+                        } else if (item.priority.toLowerCase() === 'medium') {
+                            priorityColor = "bg-amber-500/10 text-amber-400 border-amber-500/20";
+                        }
+
+                        return `
+                            <div class="bg-slate-900/40 border border-slate-850 rounded-xl p-4 transition hover:border-slate-800" role="article" aria-label="Recommendation ${idx+1}: ${item.title}">
+                                <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">${item.category}</span>
+                                        <span class="text-[10px] px-2 py-0.5 border rounded-full font-semibold ${priorityColor}">${item.priority} Priority</span>
+                                    </div>
+                                    <span class="text-xs font-semibold text-emerald-400">Est. -${item.estimated_kg_saved} kg CO₂e /mo</span>
+                                </div>
+                                <h4 class="font-outfit font-semibold text-white text-sm mb-1">${item.title}</h4>
+                                <p class="text-xs text-slate-400 leading-relaxed font-light">${item.description}</p>
+                            </div>
+                        `;
+                    }).join("");
+                }
+                announceA11y("Successfully generated personalized reduction recommendations from Gemini AI.");
+            } catch (err) {
+                console.error(err);
+                listDiv.innerHTML = `
+                    <div class="bg-rose-950/20 border border-rose-900/50 rounded-xl p-4 text-center">
+                        <p class="text-xs text-rose-400 font-semibold mb-1">Failed to contact the insights engine.</p>
+                        <p class="text-[10px] text-slate-500">Ensure the backend container is operational and your Gemini credentials match.</p>
+                    </div>
+                `;
+                announceA11y("Failed to contact Gemini AI for personalized recommendations.");
+            } finally {
+                loadingDiv.classList.add("hidden");
+                listDiv.classList.remove("hidden");
+            }
+        }
+
+        // On App Load: Trigger calculations and sync data
+        window.addEventListener("DOMContentLoaded", async () => {
+            updateLivePreview();
+            await refreshData();
+        });
+    </script>
+</body>
+</html>
